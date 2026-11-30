@@ -11,6 +11,11 @@ If you're an AI assistant picking this up, read `../HANDOVER.md` first.
 | 4 | Probabilistic Inference | `Week4_DETAILED_NOTES.md` | `Week4_QUIZ_with_answers.md` | `week4/` |
 | 5 | Fuzzy Systems | *pending (lecture not yet uploaded)* | `Week5_QUIZ_with_answers.md` | — |
 | 7 | Image Processing (Haar, YOLO, segmentation) | `Week7_DETAILED_NOTES.md` | *pending (quiz not yet pasted)* | `week7/` |
+| 8 | Natural Language Processing | *no files in repo yet* | — | — |
+| 9 | Large Language Models | `Week9_SEMINAR_ANSWERS.md` (seminar, with references); lecture notes pending | `Week9_QUIZ_with_answers.md` | not run (needs Gemini key and gated models) |
+| 10 | Generative AI | *no files in repo yet* | — | — |
+| — | **Past exam papers** | `EXAM_PAPERS_ANALYSIS.md` | — | — |
+| — | Adobe Study Space test (side task) | `ADOBE_STUDY_SPACE_REVIEW.md` | — | — |
 
 ## Running the lab scripts
 ```

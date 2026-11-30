@@ -40,10 +40,10 @@
 | 4 | Probabilistic Inference (Bayes, Naive Bayes, Bayes nets) | ✅ Notes + labs + quiz |
 | 5 | Fuzzy Systems | ⚠️ **Quiz answered only.** Lecture/lab not yet in the repo |
 | 6 | Reading week | — |
-| 7 | Image Processing | ✅ Notes + labs done. ⚠️ **Quiz not yet pasted** |
-| 8 | Natural Language Processing | ⏳ Not started |
-| 9 | Large Language Models | ⏳ Not started |
-| 10 | Generative AI | ⏳ Not started |
+| 7 | Image Processing | ✅ Detailed notes + 3 labs run and verified. **Quiz not yet pasted** |
+| 8 | Natural Language Processing | ⏳ Not started. **No Week 8 files in the repo**; tested in the exams (word vectors, NB sentiment/text classification, LDA) |
+| 9 | Large Language Models | ✅ Seminar answers (7 Qs, with references) + quiz answered (20 Qs). ⏳ **Detailed lecture notes and Lab 9 write-up not written** (labs need a Gemini key and gated HF models, so they could not be run) |
+| 10 | Generative AI | ⏳ Not started. **No Week 10 files in the repo**; RAG appears in the 2025-26 exam (8 marks) |
 
 Sara uploads new course PDFs and notebooks to **this repo** (`saramqureishi/AI_notes`) each week.
 They go in the repo root and are named like `Lecture W5 ...pdf`, `Lab W5 ...pdf`,
@@ -106,6 +106,13 @@ Style rules:
   Expert consistency check: Bayes gives 0.18 against the expert's 0.70. Iris NB accuracy is
   about 97% and diabetes about 68%. Monty Hall: stick 1/3 vs switch 2/3, and with 4 doors
   1/4 vs 3/8.
+- **Week 7 Image processing:** Haar/Viola-Jones = Haar features + integral image (any rectangle in 4 look-ups) + AdaBoost
+  (about 180,000 candidate features in a 24x24 window) + attentional cascade (paper: 38 stages, 6,061 features, about 10 evaluated per window;
+  the OpenCV file has 25 stages and 2,913 features). AlexNet 2012: top-5 error 15.3% vs 26.2%. YOLO original: 7x7x(2x5+20) = 7x7x30 tensor.
+  Lab results: Haar missed profile and 30-degree tilt; YOLOv3-tiny missed most objects that full YOLOv3 found; Otsu split 24 coins into 96 pieces.
+- **Week 9 LLMs:** Transformer = attention only (O(1) sequential steps vs RNN O(n)); logit lens stages = argument formation,
+  function application (FFN update, about 2/3 depth), saturation; LoRA W = W0 + BA with W0 frozen (10,000x fewer trainable parameters, 3x less memory on GPT-3);
+  RLHF = reward model trained on human *choices* + PPO with a KL penalty. Quiz key: 1-B 2-B 3-C 4-C 5-C 6-C 7-A 8-B 9-C 10-B 11-C 12-B 13-D 14-B 15-B 16-C 17-C 18-B 19-B 20-C.
 - **Week 5 Fuzzy (quiz only):** NOT = 1−A, AND = min, OR = max, "very" = A².
   Mamdani steps: fuzzification → rule evaluation (clipping) → aggregation → defuzzification (COG).
 
@@ -119,7 +126,12 @@ Style rules:
 - pgmpy now calls the class `DiscreteBayesianNetwork`. The lab PDF uses the old `BayesianNetwork`.
 - When the 8-puzzle uses weak heuristics or DFS, it can hang. Run each algorithm with a timeout
   (`timeout 20 ...`); the blow-up itself is a lesson worth noting.
-- The sandbox can reset between sessions. Everything that matters is committed here.
+- The sandbox can reset between sessions (venv, `/tmp` and downloaded models disappear). Everything that matters is committed here.
+- **Check `git status` and `git fsck` early.** In the Nov 2026 session the first clone's `.git` became damaged (refs pointing at missing objects, tracked PDFs missing).
+  Do not repair it in place: make a fresh clone next to it (`git clone ... AI_notes_fresh`).
+- The read tool may not see `/tmp`; extract PDF text into the workspace instead.
+- Model weights for Week 7 (`yolov3.weights` 248 MB, `yolov3-tiny.weights`, `yolov8m-seg.pt`) are **not in git**; download links are in `Week7_DETAILED_NOTES.md` section 10.
+- **Git policy:** never commit to `main`; use a branch and a PR (`gh api repos/.../pulls`; `gh pr create` does not work here).
 - Sara reads in a **browser** with no local filesystem. Show key results in chat, and
   push notes to GitHub so she can read them.
 
@@ -132,16 +144,22 @@ Style rules:
   If she asks about it, **keep those notes in that repo**, not mixed into AI_notes.
 - **Always confirm which module/repo** a "Week N" request refers to before writing notes.
 
-## 9. Pending / next steps
+## 9. Pending / next steps (updated 26 Nov 2026)
 
-1. **Week 5 Fuzzy Systems:** when the lecture, lab and seminar arrive, write the detailed notes and run
-   the labs (likely `scikit-fuzzy`). Include a fully worked coursework/exam → pass-possibility
-   example with fuzzification, min/max rule strengths, clipping, aggregation and a COG calculation
-   by hand. The quiz is already answered in `STUDY_NOTES/Week5_QUIZ_with_answers.md`.
-2. **Week 7 quiz:** when Sara pastes it, write `STUDY_NOTES/Week7_QUIZ_with_answers.md`.
-3. Weeks 8–10 as they're released, using the same workflow.
-3. Optional, high value: practise exam questions where she answers and the AI marks her
-   answers (hand traces of UCS/A*, the GA bitstring, Bayes posteriors, fuzzy COG).
+**Exam context first:** the two past papers (`CS5807 Examination Paper 2024-25.pdf`, `2025-26.pdf`) are analysed in
+`STUDY_NOTES/EXAM_PAPERS_ANALYSIS.md`. Four hand-worked questions repeat every year (search trace, GA design, two-evidence Bayes,
+fuzzy centre-of-gravity), plus one language and one vision "describe a method" question. Sara has **not started revising**, so prioritise practice over more notes.
+
+1. **Week 5 Fuzzy Systems (highest priority).** Sara's Adobe upload appears to contain the fuzzy lecture, lab (tipping, project risk, washing machine) and exercises,
+   but **they are not in this repo**. Ask her to upload them here. Then write `Week5_DETAILED_NOTES.md` and run the labs (`scikit-fuzzy`).
+   The fuzzy exam answers are already worked in `EXAM_PAPERS_ANALYSIS.md` section 6 (73.57 and 22.82).
+2. **Forward/backward chaining:** tested in 2024-25 Q3 (16 marks) but absent from the notes. A worked solution is in `EXAM_PAPERS_ANALYSIS.md` 6.5.
+   Ask which lecture/reading covers it and add a short note.
+3. **Solve the search maps** (2024-25 Q1, 2025-26 Q1): render the PDF pages to images and read the edge costs; 2024-25 Q1 looks like the Lab 2 route graph (verify).
+4. **Week 8 NLP and Week 10 Generative AI/RAG:** when the files arrive, same workflow (detailed notes, labs, quiz). Needed for 2024-25 Q6 and 2025-26 items 12, 15, 16, 19 and Q5.
+5. **Week 7 quiz** when Sara pastes it; **Week 9 detailed notes** (lecture history: N-gram to Transformer, model sizes, unified multi-task models, instruction fine-tuning, Llama) and Lab 9 write-up.
+6. Practice-exam mode: Sara answers, the AI marks her answers (hand traces of UCS/A*, GA bitstring, Bayes posteriors, fuzzy COG).
+7. Suggested questions for the lecturer before the revision class (see section 11).
 
 ## 10. File map
 
@@ -158,5 +176,30 @@ STUDY_NOTES/
   Week4_DETAILED_NOTES.md  + Week4_QUIZ_with_answers.md
   Week5_QUIZ_with_answers.md
   Week7_DETAILED_NOTES.md
+  Week9_SEMINAR_ANSWERS.md  + Week9_QUIZ_with_answers.md
+  EXAM_PAPERS_ANALYSIS.md        <- both past papers, patterns, worked answers
+  ADOBE_STUDY_SPACE_REVIEW.md    <- side task: testing Adobe's tool (optional)
   week1/ week2/ week3/ week4/ week7/    <- runnable verified lab scripts
 ```
+
+## 11. Session log and state (12-26 Nov 2026)
+
+**Done this session**
+- Week 7: detailed notes + three verified labs (PR #2). Week 9: seminar answers with references + quiz (PR #3).
+- Read both past exam papers; wrote `EXAM_PAPERS_ANALYSIS.md` with verified worked answers.
+- Side task: Sara tested Adobe's "Study Space" with about 50 uploaded files. Findings, better prompts and a draft of her feedback are in `ADOBE_STUDY_SPACE_REVIEW.md`.
+  Mention it only if she asks.
+
+**Git state:** work was consolidated on branch `session-handover` (merges the week7 and week9 branches plus these docs). **Sara needs to merge that PR on GitHub**
+(then PRs #2 and #3 can be closed). Until then `main` does not contain any of this session's work.
+
+**How Sara works (observed)**
+- She reads in a browser and is often short of time. Put the answer in chat, not only in files, and keep the first reply short.
+- When she says "I don't get it" she wants plain language (what the algorithm *actually does*), not more detail. When she says "more detailed" she wants worked steps.
+- She asks for **sources** for answers: cite lecture slide numbers and paper page numbers, and say what is your own calculation or judgement.
+- Say plainly what could not be run or checked (e.g. the Week 9 labs).
+
+**Questions worth asking the lecturer (not answered in any file)**
+1. Is the exam open-material with laptops again (2024-25 allowed it), and are calculators allowed? 2. Do the multiple-choice items have equal marks, any negative marking?
+3. Will the pattern repeat (search, GA, Bayes, fuzzy + language and vision "describe" questions)? 4. Is forward/backward chaining examinable and where was it taught?
+5. Which Week 8 and 10 topics are examinable, is RAG? 6. Can one past question (ideally fuzzy) be worked on the board?

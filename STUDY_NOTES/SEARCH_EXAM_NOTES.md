@@ -320,6 +320,10 @@ Model answer:
 - **Path cost:** each move costs 1, so the path cost is the number of moves.
 - (Bonus keyword) admissible heuristics: h1 = number of misplaced tiles; h2 = sum of
   Manhattan distances; h2 dominates h1.
+- (Bonus, using the seminar figure: start 7 2 4 / 5 _ 6 / 8 3 1, goal 1 2 3 / 4 5 6 / 7 8 _)
+  h1 = 6 (tiles 7, 4, 5, 8, 3, 1 are out of place; 2 and 6 are correct).
+  h2 = 2 (tile 7) + 0 (2) + 3 (4) + 1 (5) + 0 (6) + 1 (8) + 3 (3) + 4 (1) = **14**.
+  h2 ≥ h1, as expected, because each misplaced tile is at least 1 move away.
 
 ## The 6-city graph (used in Seminar Q2, Q3 and 2024-25 Q1)
 
@@ -732,3 +736,127 @@ estimate for A*).
 - Forgetting to **update** a cheaper g (the 14 → 11 for City 6 is the classic one).
 - DFS in the wrong order: alphabetic order means the **smallest** child is expanded first.
 - Using the library's lab output (DFS = 1-6-5) in the exam.
+
+---
+
+# PART F: NEW EXAM-STYLE PRACTICE QUESTIONS (try these with the answers covered)
+
+These are written in the same style as the real papers but are **my own questions**, not
+from the lecturer. Use them for your mock. Answers are in Part G.
+
+**F1 (12 marks).** For the route planning problem in the 6-city figure, start from **City 4**
+and the destination is **City 1**. Apply the following search algorithms to find a path.
+Provide details of the node expansion and the found path from the start to the destination.
+(1) Breadth-first search (use alphabetic order for queue management)
+(2) Depth-first search (use alphabetic order for queue management)
+(3) Uniform-cost search
+
+**F2 (10 marks).** For the Romania map, start from Arad with destination Bucharest.
+Apply uniform-cost search, showing the node expanded and the frontier at each step, and give
+the path found and its total distance. Compare the number of nodes expanded with the A* search
+from Seminar Q4 and explain the difference.
+
+**F3 (6 marks).** In the practice graph of Part B, the heuristic for A is changed to
+h(A) = 5 (all other values unchanged). Explain whether the heuristic is (1) admissible and
+(2) consistent. Does A* still find the optimal path? What does this tell you about the
+guarantee?
+
+**F4 (6 marks).** Compare breadth-first search and uniform-cost search in terms of
+completeness, optimality and the data structure used. Give one situation where BFS returns
+the same answer as UCS.
+
+---
+
+# PART G: ANSWERS TO PART F
+
+## G1. City 4 → City 1
+
+Neighbours of 4: 2 (15), 3 (11), 5 (6).
+
+**BFS** (FIFO, ascending order, goal test on expansion):
+
+| Step | Expand | Added | Queue after | Explored |
+|---|---|---|---|---|
+| 1 | 4 | 2(4), 3(4), 5(4) | {2, 3, 5} | {4} |
+| 2 | 2 | 1(2) (3 already queued) | {3, 5, 1} | {4, 2} |
+| 3 | 3 | 6(3) (1, 2 seen) | {5, 1, 6} | {4, 2, 3} |
+| 4 | 5 | none (6 queued) | {1, 6} | {4, 2, 3, 5} |
+| 5 | 1 | **goal** | | |
+
+**Path 4 → 2 → 1, cost 15 + 7 = 22.** Two edges (fewest), but not the cheapest.
+
+**DFS** (LIFO, smallest child on top):
+
+| Step | Pop | Push (reverse) | Stack after (top on right) |
+|---|---|---|---|
+| 1 | 4 | 5, 3, 2 | {5, 3, 2} |
+| 2 | 2 | 1 (3 already on stack) | {5, 3, 1} |
+| 3 | 1 | **goal** | |
+
+**Path 4 → 2 → 1, cost 22.** Same as BFS here by coincidence: City 2 is both the first
+child and directly connected to City 1.
+
+**UCS:**
+
+| Round | Expand | 1 | 2 | 3 | 5 | 6 | Notes |
+|---|---|---|---|---|---|---|---|
+| 1 | 4 (0) | ∞ | 15(4) | 11(4) | 6(4) | ∞ | |
+| 2 | 5 (6) | ∞ | 15(4) | 11(4) | – | 15(5) | 6 = 6 + 9 |
+| 3 | 3 (11) | 20(3) | 15(4) | – | – | **13(3)** | 1 = 11+9 = 20; 2 via 3 = 21 > 15 keep; 6 = 11+2 = 13 < 15 update |
+| 4 | 6 (13) | 20(3) | 15(4) | – | – | – | 1 via 6 = 13+14 = 27 > 20 keep |
+| 5 | 2 (15) | 20(3) | – | | | | 1 via 2 = 15+7 = 22 > 20 keep |
+| 6 | 1 (20) | **goal** | | | | | |
+
+**Path 4 → 3 → 1, cost 11 + 9 = 20. Optimal.**
+Explanation: BFS and DFS both return 22 because they pick by order, not cost. UCS checks the
+cheaper routes and finds 20.
+
+## G2. Romania UCS, Arad → Bucharest
+
+| Step | Expand (g) | New / updated | Frontier after (sorted by g) |
+|---|---|---|---|
+| 1 | Arad (0) | Zerind 75, Timisoara 118, Sibiu 140 | Zer 75, Tim 118, Sib 140 |
+| 2 | Zerind (75) | Oradea 75+71 = 146 | Tim 118, Sib 140, Ora 146 |
+| 3 | Timisoara (118) | Lugoj 118+111 = 229 | Sib 140, Ora 146, Lug 229 |
+| 4 | Sibiu (140) | RV 220, Fagaras 239 (Oradea via Sibiu 291 > 146 keep) | Ora 146, RV 220, Lug 229, Fag 239 |
+| 5 | Oradea (146) | none new (Sibiu explored) | RV 220, Lug 229, Fag 239 |
+| 6 | Rimnicu Vilcea (220) | Pitesti 317, Craiova 366 | Lug 229, Fag 239, Pit 317, Cra 366 |
+| 7 | Lugoj (229) | Mehadia 299 | Fag 239, Meh 299, Pit 317, Cra 366 |
+| 8 | Fagaras (239) | Bucharest 239+211 = 450 | Meh 299, Pit 317, Cra 366, Buc 450 |
+| 9 | Mehadia (299) | Dobreta 374 | Pit 317, Cra 366, Dob 374, Buc 450 |
+| 10 | Pitesti (317) | Bucharest 317+101 = **418 < 450 update**; Craiova via P 455 > 366 keep | Cra 366, Dob 374, Buc 418 |
+| 11 | Craiova (366) | Dobreta via C 486 > 374 keep | Dob 374, Buc 418 |
+| 12 | Dobreta (374) | none better | Buc 418 |
+| 13 | Bucharest (418) | **goal** | |
+
+**Path Arad → Sibiu → Rimnicu Vilcea → Pitesti → Bucharest, 418. Optimal.**
+Comparison: UCS expanded **13** nodes; A* (Seminar Q4) expanded **6** for the same answer.
+UCS spreads out in every direction by cost (it even expanded Zerind, Timisoara, Lugoj,
+Mehadia and Dobreta, which lead away from Bucharest). A* adds h(n), which makes nodes far from
+Bucharest look expensive, so it ignores them. Both are optimal; A* is more efficient because
+of an informative admissible heuristic.
+
+## G3. h(A) = 5 on the practice graph
+
+- True cost from A to G is A-B-G = 1 + 3 = 4. **h(A) = 5 > 4, so h is NOT admissible.**
+- Edge A-B: |5 − 2| = 3 > 1, so **NOT consistent** (any inadmissible h is also inconsistent).
+- A*: S expands; A f = 2+5 = 7, B f = 5+2 = 7 (tie, take A alphabetically). Expanding A
+  updates B to g = 3, f = 5, and adds G f = 9. B expands: G g = 6, f = 6. G expands: path
+  **S-A-B-G, cost 6**, still optimal.
+- Lesson: an inadmissible heuristic **removes the guarantee**, but A* can still be lucky on a
+  particular graph. "Not guaranteed optimal" does not mean "always wrong".
+
+## G4. BFS vs UCS (model answer)
+
+- **Data structure:** BFS uses a FIFO queue and expands the shallowest node; UCS uses a
+  priority queue ordered by path cost g(n) and expands the cheapest node.
+- **Completeness:** both are complete (BFS if the branching factor is finite; UCS if every
+  step cost is positive).
+- **Optimality:** BFS is optimal only in the number of steps, so only cost-optimal when all
+  step costs are equal; UCS is always cost-optimal because it expands nodes in order of
+  increasing g, so the first time the goal is expanded it has the least cost.
+- **Same answer:** when every action has the same cost (e.g. the 8-puzzle, where each move
+  costs 1, or a maze with unit steps). Then g(n) = depth × constant, and ordering by g is
+  the same as ordering by depth.
+- **Cost:** BFS stores O(b^d) nodes; UCS can be more expensive when there are many cheap
+  steps, because it explores all paths cheaper than the optimal one.

@@ -4,11 +4,11 @@
 > your notebook, then compare line by line. **Bold words are marking keywords**: use them
 > in your answers.
 >
-> **Which files were used.** Your repo has the seminar sheet and the three lab notebooks
-> (`GA_TSP.ipynb`, `GA_8Queens.ipynb`, `GA_MapColouring.ipynb`). It does **not** have
-> `Lecture W3 Genetic Algorithms.pdf`, `Lab W3 Genetic Algorithms.pdf` or
-> `Readings_W3_Negnevitsky_C7.pdf`. Where I describe something from the textbook
-> (Negnevitsky Ch. 7) that I could not check against your files, I say so.
+> **Files used:** `Lecture W3 Genetic Algorithms.pdf` (59 slides), `Seminar W3 Genetic
+> Algorithms.pdf`, `Lab W3 Genetic Algorithms.pdf`, the three notebooks (`GA_TSP`,
+> `GA_8Queens`, `GA_MapColouring`) and `Readings_W3_Negnevitsky_C7.pdf`. "Slide n" means
+> the lecture slide; "book" means Negnevitsky Ch. 7. Where the lecture uses a particular
+> word or example, these notes use the same one, because the examiner wrote both.
 
 ---
 
@@ -49,11 +49,34 @@ ingredient at random, and repeat.
 | copying a great recipe unchanged | **cloning** / **elitism** |
 | one round of baking | **generation** |
 
+Lecture definitions (slides 16, 22, 23):
+- **Chromosome:** represents an individual's **genotype** (the coded form, e.g. `011011`).
+- **Population:** the collection of chromosomes that evolve from generation to generation.
+- **Fitness:** the **phenotype**, the performance measurement of a chromosome.
+  (Genotype codes for phenotype; it's a one-way mapping.)
+- **Selection:** the fitter a chromosome, the more chance it has to be selected.
+- **Crossover:** exchange the sub-sequences before and after a (usually random) position
+  between two chromosomes.
+- **Mutation:** modify a chromosome or part of it **stochastically** (randomly).
+- The idea comes from **neo-Darwinism** (slides 12-15): **reproduction**, **mutation**,
+  **competition and selection**, i.e. "**survival of the fittest**".
+
 ## A1. Why use a GA at all?
 
+- Lecture slide 8 lists three kinds of optimisation method: **analytical**, **search** and
+  **evolutionary** methods. GAs are for problems the first two can't handle.
 - Many problems (route planning, scheduling, the Travelling Salesman Problem) are
-  **NP-hard**: the **search space grows exponentially** (for 20 places there are
-  20! ≈ 2.4 × 10^18 orders), so **exhaustive search is infeasible** (MCQ item 6).
+  **NP-hard**: the **search space grows exponentially**, so **exhaustive search is
+  infeasible** (MCQ item 6). Slide 9: 100 binary variables give 2^100 ≈ 10^30 solutions;
+  a TSP round trip has n = 10: 181,000 routes, n = 20: about 10^16.
+  (**Ambiguity:** the slide's n = 50 figure, 10^22, looks wrong. The number of round trips
+  is (n − 1)!/2, which matches the n = 10 and n = 20 figures but gives about 3 × 10^62 for
+  n = 50. In the exam, just say "grows factorially / exponentially".)
+- **Complex objective functions** (slide 10): a function can have many **local minima**
+  (the lowest point in its neighbourhood) and one **global minimum** (the lowest point
+  overall). The slide's example has 760 local minima. Simple search gets stuck in a local
+  minimum; a population spread over the space is less likely to.
+- **Heavily constrained** real problems (slide 11): bounds and constraints on the variables.
 - A GA is a **population-based, stochastic (random) search / optimisation** method inspired
   by **natural selection** ("survival of the fittest").
 - It needs only a way to **score** a solution. No gradients, no formula for the answer.
@@ -67,14 +90,53 @@ ingredient at random, and repeat.
 2. EVALUATE    the fitness of each chromosome.
 3. REPEAT until a termination condition:
      a. SELECTION : choose parents, fitter ones more likely.
-     b. CROSSOVER : combine pairs of parents into offspring (probability pc, e.g. 0.7).
-     c. MUTATION  : make small random changes (probability pm, e.g. 0.001-0.2).
+     b. CROSSOVER : combine pairs of parents into offspring (crossover rate, lecture: 80-95%).
+     c. MUTATION  : make small random changes (mutation rate, lecture: 0.1-1%).
      d. EVALUATE  the offspring.
      e. REPLACE   the old population with the new one (optionally keep the best: elitism).
 4. RETURN the best chromosome found.
 Termination: fixed number of generations, OR a good-enough fitness,
              OR no improvement for k generations.
 ```
+
+Lecture version (slide 24), short enough to write word for word:
+1. Randomly generate an initial population of chromosomes.
+2. Compute the fitness of each chromosome.
+3. Generate a new generation by applying the genetic operators (selection, crossover and
+   mutation).
+4. Stop if requirements are satisfied, otherwise go to step 2.
+
+### A2.1 The lecture's worked example: max f(x) = x², x = 0…31 (slides 18-21)
+
+This is the same kind of calculation as Seminar Q1, so it's a second practice example.
+5-bit strings, population 4.
+
+| String | x | f(x) = x² | % of total |
+|---|---|---|---|
+| x1 = 01101 | 13 | 169 | 14.4 |
+| x2 = 11000 | 24 | 576 | 49.2 |
+| x3 = 01000 | 8 | 64 | 5.5 |
+| x4 = 10011 | 19 | 361 | 30.9 |
+| | | **total 1170, max 576** | |
+
+**Roulette wheel selection** picks x1, x2, x2, x4: x2 is selected **twice**, x1 and x4 once,
+and **x3 dies out**.
+- **Crossover** of x1 and x2 after bit 2: 01|101 and 11|000 give **01000** (8) and **11101**
+  (29).
+- **Clone:** x2 = 11000 is copied unchanged.
+- **Mutation:** x4 = 10011 mutates at bit 3 to **10111** (23).
+
+| New string | x | f(x) |
+|---|---|---|
+| 01000 | 8 | 64 |
+| 11101 | 29 | 841 |
+| 11000 | 24 | 576 |
+| 10111 | 23 | 529 |
+| | | **total 2010, max 841** |
+
+The slide's conclusion: "compared to the previous generation, **both max f(x) and overall
+f(x) have been improved**" (1170 → 2010; 576 → 841). Your Week 3 quiz Q6 trap: the fitness
+of 11000 is 24² = **576**, not 24.
 
 ## A3. The 3 things every "design a GA" question wants
 
@@ -85,12 +147,20 @@ Termination: fixed number of generations, OR a good-enough fitness,
 
 ### A3.1 Encodings
 
-| Encoding | Looks like | Use it when | Example |
+Slide 35: "**Encoding is application-dependent**" and "**crucially important**: be aware of
+the danger of incorrect or inappropriate encoding." The lecture's five encoding methods
+(slides 36-37):
+
+| Encoding (lecture name) | Looks like | Use it when | Example |
 |---|---|---|---|
-| **Binary** | `011011` | the answer is a number or yes/no choices | Seminar Q1, CNF (Seminar Q6) |
-| **Permutation** | `[3, 1, 4, 2]` | the answer is an **order** of items, each used once | routes, TSP, 8-queens |
-| **Value / integer** | `[2, 0, 3, 1]` | each item gets a value from a set | map colouring, start interval |
-| **Tree** | expression tree | the answer is a **formula/program** | genetic programming (Seminar Q2) |
+| **Binary encoding** | `100110101` | the answer is a number or yes/no choices | Seminar Q1, CNF (Seminar Q6) |
+| **Symbolic encoding** (a **permutation** for routes) | `1354267` | the answer is an **order** of items, each used once | TSP, routes, 8-queens |
+| **Real-valued encoding** | `(0.35, 0.44, 0.12, …)` | each gene is a real number | function optimisation |
+| **Heterogeneous encoding** | `(0.42, 1011, A, strong)` | genes of mixed types | mixed design problems |
+| **Tree encoding** | expression tree | the answer is a **formula/program** | genetic programming (Seminar Q2) |
+
+(The map-colouring lab uses a list of integers, one colour number per region, which is
+symbolic encoding with repeats allowed.)
 
 **Binary to number:** position values from the right are 1, 2, 4, 8, 16, 32. Add the values
 under each 1. Example: `011011` = 16 + 8 + 2 + 1 = 27.
@@ -101,73 +171,145 @@ under each 1. Example: `011011` = 16 + 8 + 2 + 1 = 27.
   is the **interface between the GA and the real problem**: the only part you write fresh
   for each problem.
 - **Maximise:** fitness = the value itself (Seminar Q1, CNF).
-- **Minimise** a cost D (distance, time): either let the GA minimise D directly, or use
-  **fitness = 1 / D** so that a shorter route gets a higher fitness.
+- **Minimise** a cost F (distance, time): slide 31 transforms it so that bigger is better,
+  **f(x) = Fmax − F(x)** or **f(x) = 1 / F(x)** (the reciprocal). A shorter route gets a
+  higher fitness. (The lab instead minimises the distance directly, `weights=(-1.0,)`.)
 - **Constraints:** give invalid solutions a **penalty** (lower fitness) or fitness 0
   (maintenance scheduling).
 
 ### A3.3 Selection (choose parents)
 
-- **Roulette wheel (fitness-proportionate):** P(choose i) = fitness_i / total fitness.
-  Worked example (Seminar Q1 population, total 48): A 6/48 = **12.5%**, B 27/48 = **56.25%**,
-  C 9/48 = **18.75%**, D 6/48 = **12.5%**. B has the biggest slice.
-- **Tournament:** pick k at random (the labs use k = 3), keep the best. Works for both
-  maximising and minimising, so it's the safe choice for routes.
-- **Elitism / cloning:** copy the best chromosome(s) unchanged into the next generation so
-  the best-so-far is never lost.
+Slide 38: fitter chromosomes are more likely to be selected and **gradually dominate the
+population**; less fit ones have fewer chances to survive and **may be extinct**. The
+lecture lists five methods:
+
+1. **Roulette wheel selection** (slide 39): each chromosome's slice of the wheel is
+   **proportional to its fitness**. Steps: compute f(x_i); compute running totals
+   F(x1) = f(x1), F(x_(i+1)) = F(x_i) + f(x_(i+1)); pick a random r in [0, F(x_n)]; select the
+   first x_i with F(x_i) > r; repeat.
+   Worked example (Seminar Q1 population, total 48): A 6/48 = **12.5%**, B 27/48 = **56.25%**,
+   C 9/48 = **18.75%**, D 6/48 = **12.5%**. Running totals: A 6, B 33, C 42, D 48. If r = 20,
+   the first total above 20 is B's 33, so **B is selected**.
+2. **Tournament selection** (slide 40): choose k individuals at random; pick the best with
+   probability p, the 2nd best with p(1 − p), the 3rd with p(1 − p)², and so on.
+   With k = 3 and p = 1 it is "**best of three**" (what the labs use, `tournsize=3`). Works
+   whether you maximise or minimise.
+3. **Scaling** (slide 41): change the fitness values to **maintain diversity** or tell apart
+   very similar individuals: **rank** (replace fitness by rank), **linear** scaling,
+   **truncation** scaling, **similarity** scaling (lower the scores of similar chromosomes).
+4. **Steady-state selection** (slide 42): a few good chromosomes create offspring, which
+   replace a few bad ones; **the rest of the population survives** unchanged.
+5. **Elitism** (slide 43): the fittest chromosome is passed on **unchanged** and can never be
+   replaced (extended form: keep the best m). **Pro:** it prevents losing the best solution
+   found, so performance improves quickly or at least never gets worse. **Con:** it **may
+   trap the algorithm in local optima**. (Cloning in Seminar Q1 is the same idea.)
 
 ### A3.4 Crossover (recombination)
 
-**Single-point:** cut both parents at the same point and swap the tails.
-```
-A = 111|010   B = 011|011   ->   E = 111|011   F = 011|010
-```
-**Two-point:** two cut points; swap the middle part (map colouring lab, `cxTwoPoint`).
+The lecture's three crossovers (slide 44), with its own examples:
 
-**Why single-point is wrong for routes:**
+**1. One-point crossover:** cut both parents at the same site and swap the tails.
+```
+001|101011   (crossover after site 3)   ->  001|001101
+111|001101                              ->  111|101011
+```
+**2. Two-point crossover:** two cut sites; swap the middle part (map-colouring lab,
+`cxTwoPoint`).
+```
+0011|010|11  (sites 4 and 7)   ->  0011|011|11 = 001101111
+1110|011|01                    ->  1110|010|01 = 111001001
+```
+**3. Uniform crossover:** each bit is copied at random from parent 1 or parent 2, sometimes
+using a **control mask** (1 = take from parent 1, 0 = take from parent 2).
+
+**Why one-point is wrong for routes:**
 ```
 P1 = 1 2 3 | 4 5 6      P2 = 6 5 4 | 3 2 1
-child = 1 2 3 | 3 2 1   -> places 3, 2, 1 twice; 4, 5, 6 missing: INVALID route
+child = 1 2 3 | 3 2 1   -> cities 3, 2, 1 twice; 4, 5, 6 missing: INVALID route
 ```
-**Order crossover (OX)** keeps a valid permutation (simple version):
+**The lecture's TSP crossover (slide 32), use this one in the exam:** "the first part is
+copied from one parent and the rest is taken **in the same order as in the other parent**."
 ```
-P1 = 1 2 [3 4 5] 6 7 8     copy the middle block of P1:   _ _ 3 4 5 _ _ _
-P2 = 8 6  4 2 7  5 3 1     fill the gaps left to right with P2's order,
-                           skipping 3, 4, 5:  8 6 2 7 1
-child = 8 6 3 4 5 2 7 1    every city exactly once
+x1 = 13|452     x2 = 12|543      (after bit 2)
+
+child 1: copy "13" from x1; the cities still needed are 2, 4, 5;
+         take them in the order they appear in x2 (1 2 5 4 3): 2, 5, 4   ->  13254
+child 2: copy "12" from x2; still needed 3, 4, 5;
+         order in x1 (1 3 4 5 2): 3, 4, 5                               ->  12345
 ```
-**PMX (partially matched crossover)** does the same job with a different repair rule; the
-labs use it (`tools.cxPartialyMatched`). Naming either OX or PMX gets the mark.
+Both children visit every city exactly once. This is a form of **order crossover**. The lab
+code uses **PMX** (`tools.cxPartialyMatched`, partially matched crossover), which also keeps
+the route valid; naming it is a bonus.
 
 ### A3.5 Mutation
 
-| Mutation | What it does | Encoding |
-|---|---|---|
-| **Bit-flip** | 0 → 1 or 1 → 0 | binary |
-| **Swap** | exchange two positions: `1 2 3 4` → `1 4 3 2` | permutation |
-| **Inversion** | reverse a segment: `1 2 3 4 5` → `1 4 3 2 5` (untangles crossing routes) | permutation |
-| **Shuffle indexes** | each position swapped with probability indpb (labs: `mutShuffleIndexes`) | permutation |
-| **Uniform integer** | replace a gene by a random allowed value | integer (map colouring) |
+| Mutation | What it does | Encoding | Source |
+|---|---|---|---|
+| **Bit inversion** | selected bits are inverted: `111001101` → `110001111` (bits 3 and 8) | binary | slide 45 |
+| **Gaussian mutation** | x' = x + ε, with ε drawn from a normal distribution, mean 0, standard deviation σ | real-valued | slide 45 |
+| **Swap two cities** | "randomly exchange the positions of two cities": `12345`, bits 2 and 5 → `15342` | permutation (TSP) | slide 32 |
+| **Replace a gene from its pool** | e.g. unit 1 `1100` → `0110` | maintenance scheduling | slide 52 |
+| **Shuffle indexes** | each position swapped with probability indpb (`mutShuffleIndexes`) | permutation | lab code |
+| **Uniform integer** | replace a gene by a random allowed value (`mutUniformInt`) | integer list | lab code |
+| Inversion (extra) | reverse a segment: `1 2 3 4 5` → `1 4 3 2 5`, untangles crossing routes | permutation | your Week 3 quiz |
 
 **Why mutation matters:** it **introduces and maintains genetic diversity**, so the GA
 avoids **premature convergence** to a **local optimum** (MCQ item 5). Too little → the
 population all looks the same and stops improving. Too much → random search.
 
-### A3.6 Exploration vs exploitation
+### A3.6 Parameters (slide 46)
+
+| Parameter | Lecture guidance | Book (Negnevitsky) | Lab code |
+|---|---|---|---|
+| **Population size** | application-dependent (fitness, chromosome size) and limited by computing resources | larger finds better solutions but runs slower | 500 (TSP), 300 (8-queens) |
+| **Crossover rate** | **high, e.g. 80-95%** | 0.7 "generally produces good results" | 0.7, 0.5, 0.8 |
+| **Mutation rate** | **low, e.g. 0.1-1%** | 0.001 | per individual 0.2 (`mutpb`), per gene 0.05 (`indpb`) |
+
+**Ambiguity:** the sources give different numbers. In the exam, quote the **lecture's**
+values (crossover 80-95%, mutation 0.1-1% per gene) and say "tuned by experiment". The lab's
+`mutpb = 0.2` is the chance that an *individual* is mutated, not each gene, so it does not
+contradict the lecture.
+
+### A3.7 Exploration vs exploitation
 
 - **Selection** and **crossover** exploit: they push the population towards good solutions.
 - **Mutation** explores: it tries new areas.
 - A good GA balances the two. Write this sentence in "discuss" answers.
 
-## A4. Genetic programming (GP), for Seminar Q2
+## A4. Genetic programming (GP), for Seminar Q2 (slides 53-58, book §7.7)
 
-- In GP the chromosome is a **program or formula**, stored as a **tree**.
-- **Function set:** the operators at internal nodes (+, −, ×, ÷, sin, cos, sqrt).
-- **Terminal set:** the leaves (variables x, y and constants).
-- **Fitness:** the **error** between the tree's output and the target over sample data
-  (**0 = perfect match**). Finding a formula from data is **symbolic regression**.
-- **Crossover:** swap randomly chosen **sub-trees** between two parents.
-- **Mutation:** replace a random node or sub-tree with a new random one.
+- GP is **an extension of GAs** that creates **computer programs** as the solution (a GA's
+  solutions are usually strings of numbers or symbols). It uses the **same operators**:
+  selection, crossover and mutation.
+- **Lecture example: discover the Pythagorean Theorem**, c = √(a² + b²), from a table of
+  right triangles (fitness cases), e.g. a = 3, b = 5, c = 5.83; a = 4, b = 3, c = 5.00.
+- **Terminal set:** a and b (the leaves of the tree).
+- **Function set:** + − × / and sqrt (the internal nodes).
+- **Tree encoding** with these nodes. The correct answer as a tree:
+```
+        sqrt
+          |
+          +
+        /   \
+       ×     ×
+      / \   / \
+     a   a b   b
+```
+- **Fitness: sum of absolute errors** over the fitness cases. **The smaller the sum, the
+  better** (0 = perfect). Slide 56 asks how to use an error for selection: transform it so
+  that bigger is better, e.g. 1 / (1 + error), or use tournament selection, which only needs
+  to compare which is smaller.
+- **Crossover** (slide 57): **randomly choose a sub-tree from each parent and exchange the
+  sub-trees.** Children can be a different size from their parents (**variable encoding
+  length**). The book adds that the result is always a valid program, whatever crossover
+  points are chosen.
+- **Mutation** (slide 58): **function mutation** (replace a function by another function,
+  e.g. × → +) or **terminal mutation** (replace a terminal by another terminal, e.g. a → b).
+  A function can only be replaced by a function, and a terminal only by a terminal.
+- Book: with a population of 500 programs, the correct expression appeared by the **4th
+  generation**. GP's advantage over GAs: it is **not limited to a fixed-length coding**.
+  Difficulty: no proof it scales up to large programs, and long run times.
+- Finding a formula that fits data like this is called **symbolic regression** (quiz Q20).
 
 ## A5. The three labs (what they show)
 
@@ -177,6 +319,22 @@ population all looks the same and stops improving. Too much → random search.
 | 8-queens | permutation: position = column, value = row | number of diagonal clashes (0 = solved) | PMX, shuffle-index (indpb 2/8), tournament k=3 | 0 clashes |
 | Map colouring, 11 regions, 4 colours | list of colour numbers | number of neighbouring pairs with the same colour | two-point crossover, uniform-int mutation, tournament k=3 | small settings: 1 clash; bigger population and more generations: 0 |
 
+**8-queens: the lab's three encoding schemes** (a good "evaluate the encoding" answer):
+
+| Scheme | Chromosome | Constraints satisfied automatically | Left for the GA |
+|---|---|---|---|
+| 1 | (x0, y0), …, (x7, y7), all random | none | row, column, diagonal |
+| 2 | (y0, …, y7), random; queen i in column i | **column** | row, diagonal |
+| 3 | (y0, …, y7), a **permutation** of 0-7 | **column and row** | diagonal only |
+
+"Clearly scheme 3 would be the best." Fitness = number of queens attacking each other on
+the 15 falling diagonals (index x + y) and 15 rising diagonals (index x − y + 7); 0 means
+solved. There are 92 solutions. The lab report also asks you to solve **12-queens**.
+
+**Lab report requirements** (all three tasks): explain the design (encoding, fitness,
+operators); complete the program and produce a solution; for TSP, compare with the optimum
+(OptDistance = 2085).
+
 **Lesson (write this in a discussion):** the permutation encoding in 8-queens removes row
 and column clashes automatically, so a clever encoding makes the problem easier. The map
 colouring run shows a GA is **not guaranteed** to find the optimum; the result depends on
@@ -184,12 +342,19 @@ colouring run shows a GA is **not guaranteed** to find the optimum; the result d
 
 ## A6. Strengths and weaknesses
 
-| Strengths | Weaknesses |
+Lecture slide 47 (quote these):
+
+| Pros | Cons |
 |---|---|
-| works on huge search spaces where exhaustive search is infeasible | not guaranteed optimal |
-| only needs a fitness function | sensitive to parameters (P, pc, pm, generations) |
-| searches many areas at once (population) | premature convergence |
-| easy to adapt: change encoding and fitness | many fitness evaluations, can be slow |
+| **efficient when the search space has many local optima** | **definition of fitness can be tricky** |
+| **less likely to get stuck on local minima or maxima** | **computationally expensive** |
+| **various data representations** | **satisfactory solutions rather than optimal solutions** |
+| **computation can be parallelised** | |
+
+Extra points: sensitive to parameters (population size, crossover and mutation rates,
+generations); **premature convergence**; the book warns that a bit-string coding can change
+the nature of the problem ("there is always a danger that the coded representation
+represents a problem that is different from the one we want to solve").
 
 ## A7. Template for ANY "design a GA" question (memorise the headings)
 
@@ -199,8 +364,8 @@ colouring run shows a GA is **not guaranteed** to find the optimum; the result d
 3. Operators:
    - Initialisation: P random chromosomes.
    - Selection: tournament (k = 3) or roulette wheel; elitism keeps the best.
-   - Crossover: which one + why it keeps solutions valid + probability pc.
-   - Mutation: which one + why (diversity) + probability pm.
+   - Crossover: which one + why it keeps solutions valid + crossover rate (80-95%).
+   - Mutation: which one + why (diversity) + mutation rate (0.1-1%).
    - Termination: G generations or no improvement for k generations.
    - Return the best chromosome.
 ```
@@ -300,12 +465,16 @@ Describe how you would design a software program using genetic programming to di
 
 ### Model answer
 
-1. **Representation:** each individual is an **expression tree**.
+**Approach:** use the same method as the lecture's **Pythagorean Theorem** example
+(slides 53-58), changing only the terminals, functions and fitness cases.
+
+1. **Representation:** **tree encoding**; each individual is an **expression tree** (a
+   program).
    - **Terminal set** (leaves): sin x, cos x, sin y, cos y, and small constants (e.g. 1, −1).
      (Alternative: terminals x, y with sin and cos in the function set; that makes the search
      larger.)
-   - **Function set** (internal nodes): +, −, ×. (Optionally ÷ with protection against
-     division by zero.)
+   - **Function set** (internal nodes): + − × / (as in the lecture's Pythagorean example;
+     protect / against division by zero).
    - The target answer as a tree:
 ```
               +
@@ -316,13 +485,17 @@ Describe how you would design a software program using genetic programming to di
 ```
 2. **Training data (fitness cases):** generate e.g. 100 random pairs (x, y) in [0, 2π] and
    compute the **target** value t = sin(x + y) for each.
-3. **Fitness function:** the total error between the tree and the target,
-   **Fitness = Σ |tree(x_i, y_i) − sin(x_i + y_i)|** over all samples. **Minimise**; a fitness
-   of **0** (or below a tiny tolerance like 10⁻⁶) means the identity has been found.
+3. **Fitness function:** as in the lecture, the **sum of absolute errors** over the fitness
+   cases, **Error = Σ |tree(x_i, y_i) − sin(x_i + y_i)|**. **The smaller the better**; 0 (or
+   below a tiny tolerance like 10⁻⁶) means the identity has been found. For roulette
+   selection, convert it to fitness = 1 / (1 + Error); tournament selection can use the error
+   directly.
 4. **Initialisation:** random trees up to a maximum depth (e.g. ramped half-and-half).
-5. **Selection:** tournament selection (e.g. k = 3), with elitism.
-6. **Crossover:** choose a random **sub-tree** in each parent and **swap** them.
-7. **Mutation:** replace a random node or sub-tree with a new random sub-tree.
+5. **Selection:** roulette wheel or tournament selection, with elitism (copy the best tree).
+6. **Crossover:** **randomly choose a sub-tree from each parent and exchange the
+   sub-trees** (slide 57). Children can have a different size (variable length).
+7. **Mutation:** **function mutation** (e.g. × → +) or **terminal mutation** (e.g. sin x →
+   cos y). A function is only replaced by a function, a terminal by a terminal (slide 58).
 8. **Bloat control:** limit tree depth/size, so trees don't grow huge without improving
    (e.g. add a small penalty for size).
 9. **Termination:** stop when fitness ≈ 0 or after G generations. Then **simplify** the best
@@ -358,14 +531,18 @@ Shorter route → larger fitness.
 
 **(3) Genetic operators.**
 - **Initialisation:** P random permutations (e.g. P = 100-500).
-- **Selection:** **tournament selection** (k = 3): pick 3 at random, keep the shortest route.
-  (Roulette wheel on 1/D also works.) **Elitism:** copy the best 1-2 routes unchanged.
-- **Crossover:** **order crossover (OX)** or **PMX** with probability pc ≈ 0.7. These keep
-  the child a **valid permutation**; ordinary single-point crossover would repeat some
-  addresses and miss others. (Show the OX example from A3.4.)
-- **Mutation:** **swap mutation** (exchange two addresses) or **inversion** (reverse a
-  segment, which untangles crossing paths), with small probability pm ≈ 0.05-0.2. Keeps
-  **diversity** and avoids **premature convergence**.
+- **Selection:** **roulette wheel selection** on fitness 1/D (the lecture's choice for TSP,
+  slide 32), or **tournament selection** (best of 3, as in the lab). **Elitism:** copy the
+  best route unchanged.
+- **Crossover** (lecture slide 32, crossover rate ≈ 80-95%): randomly choose a cut point;
+  **copy the first part from one parent and take the rest in the same order as in the
+  other parent.** Example: x1 = 13|452, x2 = 12|543 → 13254 and 12345. The child is always a
+  **valid permutation**; ordinary one-point crossover would repeat some addresses and miss
+  others. (This is order crossover; the lab code uses PMX, which does the same job.)
+- **Mutation** (slide 32, mutation rate ≈ 0.1-1%): **randomly exchange the positions of two
+  addresses**, e.g. 12345 → 15342 (positions 2 and 5). Inversion (reversing a segment) also
+  works and untangles crossing paths. Keeps **diversity** and avoids **premature
+  convergence**.
 - **Termination:** after G generations (e.g. 500) or when the best D hasn't improved for
   k generations. Return the shortest route found.
 
@@ -398,7 +575,8 @@ penalty for the longest route, but that is not asked.)
 
 **(3) Operators:**
 - **Selection:** tournament (k = 3) with elitism.
-- **Crossover:** **order crossover / PMX on the whole permutation**: it stays a valid
+- **Crossover:** the lecture's TSP crossover (copy the first part from one parent, take the
+  rest in the other parent's order) **on the whole permutation**. It stays a valid
   permutation, so the blocks always contain N distinct parcels each.
 - **Mutation:** (a) **swap two genes**. If both are in one block, the worker's order changes;
   if they're in different blocks, two workers exchange parcels (each still has N).
@@ -413,8 +591,8 @@ There are seven power units in a power plant to be maintained in four equal inte
 
 ### Model answer
 
-This is the textbook's worked example (Negnevitsky Ch. 7). The textbook is not in your repo,
-so I've re-checked the numbers below by computer.
+This is the lecture's worked example (slides 48-52) and the book's case study (§7.5).
+I re-checked the numbers by computer.
 
 **Facts:** total capacity = 20 + 15 + 35 + 40 + 15 + 15 + 10 = **150 MW**. Every unit must be
 maintained once; units 1 and 2 need **2 consecutive intervals**, the others 1.
@@ -424,8 +602,8 @@ one bit per interval, where 1 means "under maintenance in that interval".
 - Units 1, 2 (2 intervals) can only be: `1100`, `0110`, `0011`
 - Units 3-7 (1 interval) can only be: `1000`, `0100`, `0010`, `0001`
 
-Example chromosome: `1100 1100 0010 0001 0010 0001 1000` (units 1 to 7).
-Because genes are only chosen from these lists, every chromosome automatically satisfies the
+Lecture's example chromosome (slide 50): `0110 0011 0001 1000 0100 0010 1000` (units 1 to
+7). The chromosome is **28 bits** long (7 genes × 4 bits). Because genes are only chosen from these lists, every chromosome automatically satisfies the
 **duration** constraint (a). (A simpler alternative: an integer gene = the start interval of
 each unit.)
 
@@ -435,9 +613,20 @@ net reserve(t) = 150 − (capacity of units under maintenance in t) − load(t)
 Fitness = the MINIMUM net reserve over the 4 intervals   (maximise)
 If any net reserve < 0 the schedule breaks constraint (b): fitness = 0 (or a large penalty).
 ```
-Worked example for the chromosome above:
+**Worked example 1, the lecture's chromosome** (slide 51 adds up the units **in use**):
 
-| Interval | Units in maintenance | MW off | Available | Load | **Net reserve** |
+| Interval | Units in maintenance | Units in use | Capacity in use | Load | **Net reserve** |
+|---|---|---|---|---|---|
+| 1 | 4, 7 | 1, 2, 3, 5, 6 | 20+15+35+15+15 = 100 | 80 | **20** |
+| 2 | 1, 5 | 2, 3, 4, 6, 7 | 15+35+40+15+10 = 115 | 90 | **25** |
+| 3 | 1, 2, 6 | 3, 4, 5, 7 | 35+40+15+10 = 100 | 65 | **35** |
+| 4 | 2, 3 | 1, 4, 5, 6, 7 | 20+40+15+15+10 = 100 | 70 | **30** |
+
+Fitness = min(20, 25, 35, 30) = **20** (the slide's answer).
+
+**Worked example 2, a better chromosome:** `1100 1100 0010 0001 0010 0001 1000`
+
+| Interval | Units in maintenance | MW off | Capacity in use | Load | **Net reserve** |
 |---|---|---|---|---|---|
 | 1 | 1, 2, 7 | 20+15+10 = 45 | 105 | 80 | **25** |
 | 2 | 1, 2 | 35 | 115 | 90 | **25** |
@@ -445,7 +634,7 @@ Worked example for the chromosome above:
 | 4 | 4, 6 | 55 | 95 | 70 | **25** |
 
 Fitness = min(25, 25, 35, 25) = **25**. A computer search over all 9,216 valid schedules
-confirms that **25 is the best possible**.
+confirms that **25 is the best possible**, which matches the book's final result.
 A bad schedule, e.g. units 3 and 4 both in interval 2 with units 1, 2:
 150 − (20+15+35+40) − 90 = **−50 < 0**, which is infeasible, so its fitness is 0.
 
@@ -453,15 +642,21 @@ A bad schedule, e.g. units 3 and 4 both in interval 2 with units 1, 2:
 possible**, rather than leaving one interval with almost no spare power.
 
 **(3) Operators:**
-- **Selection:** roulette wheel or tournament on fitness, with elitism.
-- **Crossover:** **single-point crossover at gene boundaries only** (between units), so each
+- **Selection:** **roulette wheel selection** (slide 52).
+- **Crossover:** "randomly choose a **gene site**, and then exchange the sub-string of the two
+  chromosomes" (slide 52), i.e. **one-point crossover at gene boundaries only**, so each
   4-bit pattern stays whole and valid. Example: cut after unit 3, swap the patterns of
   units 4-7 between the parents.
-- **Mutation:** replace one unit's gene with **another pattern from that unit's allowed list**
+- **Mutation:** "randomly choose a gene site, and then **replace it with another randomly
+  selected gene from its gene pool**" (slide 52), i.e. another pattern from that unit's list
   (e.g. unit 1: `1100` → `0110`). A plain bit flip could break a pattern (`1100` → `1110`),
   so it is avoided.
-- **Termination:** fixed generations or no improvement. Parameters e.g. P = 20-50,
-  pc = 0.7, pm = 0.001-0.05.
+- **Termination and tuning:** fixed generations or no improvement. The book's runs: with
+  20 chromosomes the best minimum reserve was 15 MW (50 generations) and 20 MW (100
+  generations); with **100 chromosomes it reached 25 MW**, and still 25 MW when the
+  mutation rate went from 0.001 to 0.01, so the book concludes the **optimum (25 MW)** was
+  found. Lesson: **population size matters**, and rerun with different mutation rates to
+  check.
 
 ## Seminar Q6. CNF satisfaction (SAT)
 
@@ -533,9 +728,11 @@ t(3,4) = 5.
 - **Initial population:** P random permutations (e.g. 100).
 - **Selection:** tournament (k = 3), or roulette wheel with P(i) = fitness_i / Σ fitness;
   **elitism** keeps the best route.
-- **Crossover (pc ≈ 0.7): order crossover / PMX**, because single-point crossover would
-  create invalid sequences with repeated or missing stations. (Draw the OX example.)
-- **Mutation (pm ≈ 0.05-0.2): swap** two stations or **invert** a segment, e.g.
+- **Crossover (rate 80-95%):** the lecture's TSP crossover: copy the first part from one
+  parent, fill the rest in the order of the other parent. Example x1 = 13|452, x2 = 12|543 →
+  13254, 12345. One-point crossover would create invalid sequences with repeated or missing
+  stations.
+- **Mutation (rate 0.1-1%): swap** two stations (or invert a segment), e.g.
   `[1, 2, 3, 4]` → swap positions 3 and 4 → `[1, 2, 4, 3]`, T = 4 + 6 + 5 = 15. Keeps
   **diversity**, avoids **premature convergence**.
 - **Replacement and termination:** the offspring form the new generation; stop after G
@@ -543,7 +740,8 @@ t(3,4) = 5.
 
 **4. Evaluation (for the last few marks).** The GA gives a good, though **not guaranteed
 optimal**, sequence much faster than trying all N! orders. Run it several times with
-different random seeds and tune P, pc and pm; the labs showed the result depends on them.
+different random seeds and tune the population size and the crossover and mutation rates;
+the labs and the book's maintenance runs showed the result depends on them.
 
 ## 2025-26 Q2 (10 marks). Warehouse picker
 
@@ -568,8 +766,9 @@ Fitness = 1 / D (maximise)  -  shorter route = fitter
 
 **(3) Generic operations:**
 - **Selection:** tournament (k = 3) or roulette wheel; elitism keeps the best route.
-- **Crossover:** **order crossover / PMX** (pc ≈ 0.7), keeping a valid permutation.
-- **Mutation:** **swap** or **inversion** (pm ≈ 0.1), maintaining diversity.
+- **Crossover** (rate 80-95%): copy the first part from one parent, the rest in the other
+  parent's order (keeps a valid permutation).
+- **Mutation** (rate 0.1-1%): swap two locations, maintaining diversity.
 - **Termination:** fixed number of generations or no improvement; output the shortest route.
 
 ## 2025-26 MCQ items 4-6
@@ -594,12 +793,14 @@ My answers (not an official key):
   stop → best.
 - **Design answer:** **encoding**, **fitness**, **operators** (selection, crossover, mutation,
   termination). Always give an example chromosome and a fitness formula.
-- **Routes:** permutation; fitness 1 / total distance; **OX/PMX**; **swap/inversion**.
+- **Routes:** symbolic (permutation) encoding; fitness 1/F or Fmax − F; crossover = copy first
+  part, rest in the other parent's order; mutation = swap two cities.
 - **Numbers:** binary; fitness = f(x); single-point crossover; bit-flip.
 - **Constraints:** penalty or fitness 0 for invalid solutions; design operators that keep
   solutions valid.
 - **Mutation = diversity**, avoids premature convergence. **Selection = exploitation.**
-- **Not guaranteed optimal**; depends on P, pc, pm, generations.
+- **Satisfactory rather than optimal solutions**; depends on population size, crossover
+  rate (80-95%), mutation rate (0.1-1%) and generations.
 
 **Common mistakes (from our session):**
 - Writing the 32 from the rule into the sum: for x = 58 the fitness is 64 − **58**, not 64 − 32.

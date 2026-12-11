@@ -15,6 +15,7 @@ If you're an AI assistant picking this up, read `../HANDOVER.md` first.
 | 9 | Large Language Models | `Week9_SEMINAR_ANSWERS.md` (seminar, with references); lecture notes pending | `Week9_QUIZ_with_answers.md` | not run (needs Gemini key and gated models) |
 | 10 | Generative AI | *no files in repo yet* | — | — |
 | — | **Past exam papers** | `EXAM_PAPERS_ANALYSIS.md` | — | — |
+| — | **GA exam notes + all Seminar W3 and past-paper answers** | `GA_EXAM_NOTES.md` / `GA_EXAM_NOTES.docx` | — | `tools/md_to_docx.py` |
 | — | **Search exam notes + worked seminar and past-paper answers** | `SEARCH_EXAM_NOTES.md` | — | `week2/verify_search_traces.py` |
 | — | Adobe Study Space test (side task) | `ADOBE_STUDY_SPACE_REVIEW.md` | — | — |
 
